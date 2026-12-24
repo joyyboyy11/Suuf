@@ -124,7 +124,7 @@
     $("aBody").innerHTML = rows.length ? rows.map(function (a) {
       var k = annKey(a), lab = ANN_LABEL[k], tel = String(a.telephone).replace(/\D/g, "");
       return '<tr><td data-label="Annonce"><strong>' + esc(a.produit) + '</strong><br><small>' + esc(a.zone) + '</small></td>' +
-        '<td data-label="Prix · quantité">' + num(a.prix_kg) + ' FCFA/kg<br><small>' + num(a.quantite_kg) + ' kg</small></td>' +
+        '<td data-label="Prix · quantité">' + num(a.prix_kg) + ' FCFA/' + esc(a.unite || 'kg') + '<br><small>' + num(a.quantite_kg) + ' ' + esc(a.unite || 'kg') + ' · ' + esc(a.categorie || 'culture') + '</small></td>' +
         '<td data-label="Téléphone"><a href="tel:+' + tel + '">' + esc(fmtPhone(tel)) + '</a></td>' +
         '<td data-label="Publiée">' + fdate(a.created_at) + '<br><small>expire ' + fdate(a.expire_le) + '</small></td>' +
         '<td data-label="État">' + pill(lab[0], lab[1]) + '</td>' +
@@ -136,7 +136,7 @@
   $("aSearch").oninput = $("aState").onchange = renderAnnonces;
   $("aRefresh").onclick = function () { loadAnnonces(); };
   $("aCsv").onclick = function () {
-    downloadCsv("annonces.csv", annFiltered(), ["id", "produit", "quantite_kg", "prix_kg", "zone", "telephone", "created_at", "expire_le", "masquee", "user_id"]);
+    downloadCsv("annonces.csv", annFiltered(), ["id", "produit", "categorie", "unite", "quantite_kg", "prix_kg", "zone", "telephone", "created_at", "expire_le", "masquee", "user_id"]);
   };
 
   // ---------- Prix signalés ----------

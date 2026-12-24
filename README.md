@@ -103,3 +103,6 @@ Une page réservée à l'équipe pour surveiller et modérer le site. **Elle n'e
 - Les contenus saisis par les utilisateurs sont affichés comme du texte (pas de code exécuté) et neutralisés dans les exports CSV.
 - Limite à connaître : un compte suspendu peut toujours se connecter et voir ses propres annonces (marquées « Masquée par l'équipe »), mais ne peut plus rien publier.
 - Utilisez un mot de passe solide pour le compte administrateur, et activez le captcha de Supabase.
+
+## Partie éleveur
+Exécutez `sql/schema_v5_elevage.sql` dans Supabase (SQL Editor) AVANT de mettre en ligne les nouveaux fichiers.

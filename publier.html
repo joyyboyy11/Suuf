@@ -57,9 +57,11 @@
           <div class="panel-head"><span class="ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><h2 data-i18n="pub.title">Publier une annonce</h2></div>
           <p class="sub" data-i18n="pub.sub">Visible 30 jours sur la page d’accueil.</p>
           <form id="form">
+            <input type="hidden" name="categorie" id="cat" value="culture">
+            <label><span data-i18n="f.unit">f.unit</span><select name="unite" id="unite"><option value="kg" data-i18n="unit.one.kg">kg</option></select></label>
             <label><span data-i18n="f.product">Produit</span><input name="produit" required minlength="2" maxlength="60" placeholder="Oignon, tomate, mil…" data-i18n-ph="ph.product"></label>
-            <label><span data-i18n="f.qty">Quantité (kg)</span><input name="qte" type="number" inputmode="numeric" min="1" max="1000000" step="1" required></label>
-            <label><span data-i18n="f.pricekgFcfa">Prix au kg (FCFA)</span><input name="prix" type="number" inputmode="numeric" min="1" max="10000000" step="1" required></label>
+            <label><span data-i18n="f.qty2">Quantité</span><input name="qte" type="number" inputmode="numeric" min="1" max="1000000" step="1" required></label>
+            <label><span data-i18n="f.priceUnit">Prix par unité (FCFA)</span><input name="prix" type="number" inputmode="numeric" min="1" max="10000000" step="1" required></label>
             <label><span data-i18n="f.zone">Zone</span><input name="zone" required minlength="2" maxlength="80" placeholder="Ex. Notto, Mboro, Thiès" data-i18n-ph="ph.zone"></label>
             <label class="full"><span data-i18n="f.tel">Téléphone affiché sur l’annonce (avec l’indicatif)</span><input id="tel" name="tel" type="tel" inputmode="tel" required placeholder="221771234567"><span class="hint" data-i18n="f.telPublic">Ce numéro sera visible publiquement sur l’annonce.</span></label>
             <div class="full"><button class="btn lg" style="width:100%" type="submit" data-i18n="pub.submit">Publier l’annonce</button></div>
@@ -102,7 +104,7 @@
       </div>
       <div>
         <h4 data-i18n="footer.producers">Producteurs</h4>
-        <ul><li><a href="publier.html" data-i18n="nav.producer">Espace producteur</a></li><li><a href="publier.html" data-i18n="pub.title">Publier une annonce</a></li><li><a href="publier.html" data-i18n="price.title">Signaler un prix</a></li></ul>
+        <ul><li><a href="publier.html" data-i18n="nav.producer">Espace producteur</a></li><li><a href="eleveur.html" data-i18n="nav.breeder">Espace éleveur</a></li><li><a href="publier.html" data-i18n="pub.title">Publier une annonce</a></li><li><a href="publier.html" data-i18n="price.title">Signaler un prix</a></li></ul>
       </div>
     </div>
     <div class="legal"><span data-i18n="footer.legal">© 2026 Suuf · Version de test</span><nav class="flinks"><a href="legal.html#mentions" data-i18n="foot.mentions">Mentions légales</a><a href="legal.html#confidentialite" data-i18n="foot.privacy">Confidentialité</a><a href="legal.html#conditions" data-i18n="foot.terms">Conditions d’utilisation</a></nav><span data-i18n="footer.place">Thiès, Sénégal</span></div>

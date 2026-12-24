@@ -7,7 +7,7 @@ function $(id) { return document.getElementById(id); }
 function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
 function num(n) { return Number(n).toLocaleString(numLocale()); }
 function norm(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); }
-var ICONS = [["oignon","🧅"],["tomate","🍅"],["pomme de terre","🥔"],["patate","🍠"],["carotte","🥕"],["piment","🌶️"],["aubergine","🍆"],["mais","🌽"],["maïs","🌽"],["arachide","🥜"],["mangue","🥭"],["banane","🍌"],["citron","🍋"],["pasteque","🍉"],["melon","🍈"],["chou","🥬"],["salade","🥬"],["concombre","🥒"],["ail","🧄"],["mil","🌾"],["sorgho","🌾"],["riz","🌾"],["niebe","🫘"],["haricot","🫘"],["gombo","🌿"],["bissap","🌺"],["manioc","🥔"]];
+var ICONS = [["mouton","🐑"],["belier","🐏"],["chevre","🐐"],["boeuf","🐄"],["bœuf","🐄"],["vache","🐄"],["veau","🐄"],["poulet","🐔"],["poule","🐔"],["volaille","🐔"],["pintade","🐔"],["oeuf","🥚"],["œuf","🥚"],["lait","🥛"],["cheval","🐎"],["oignon","🧅"],["tomate","🍅"],["pomme de terre","🥔"],["patate","🍠"],["carotte","🥕"],["piment","🌶️"],["aubergine","🍆"],["mais","🌽"],["maïs","🌽"],["arachide","🥜"],["mangue","🥭"],["banane","🍌"],["citron","🍋"],["pasteque","🍉"],["melon","🍈"],["chou","🥬"],["salade","🥬"],["concombre","🥒"],["ail","🧄"],["mil","🌾"],["sorgho","🌾"],["riz","🌾"],["niebe","🫘"],["haricot","🫘"],["gombo","🌿"],["bissap","🌺"],["manioc","🥔"]];
 function iconFor(p) { var n = norm(p); for (var i = 0; i < ICONS.length; i++) if (n.indexOf(norm(ICONS[i][0])) !== -1) return ICONS[i][1]; return "🌱"; }
 var SVG = {
   pin: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500A7 7 0 0 1 19 9.500C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>',
@@ -18,6 +18,10 @@ var SVG = {
   share: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
   trash: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>'
 };
+function uq(u) { return t("unit." + (u || "kg")); }
+function priceUnit(u) { return "FCFA / " + t("unit.one." + (u || "kg")); }
+var CAT = "culture";
+function catAds() { return ADS.filter(function (a) { return !CAT || (a.cat || "culture") === CAT; }); }
 function skeleton(n) { var h = ""; for (var i = 0; i < n; i++) h += '<div class="ad sk" aria-hidden="true"></div>'; return h; }
 // Affiche un message d'état ; kind = "ok" | "err" | ""
 function say(id, text, kind) { var el = $(id); if (!el) return; el.textContent = text; el.setAttribute("data-k", kind || ""); }
@@ -37,7 +41,7 @@ function waText(a) { return t("js.waMsg", { p: a.produit, z: a.zone }); }
 function siteUrl() { return location.href.split("#")[0].split("?")[0].replace(/(publier|legal)\.html$/, "") + "?lang=" + LANG + "#annonces"; }
 function shareAd(a) {
   if (!a) return;
-  var text = t("js.shareText", { p: a.produit, price: num(a.prix), z: a.zone }), url = siteUrl();
+  var text = t("js.shareText", { p: a.produit, price: num(a.prix), u: priceUnit(a.unite), z: a.zone }), url = siteUrl();
   if (navigator.share) { navigator.share({ title: "Suuf", text: text, url: url }).catch(function () {}); return; }
   window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank", "noopener");
 }
@@ -64,17 +68,17 @@ function registerSW() {
 // ---------- Accueil : annonces ----------
 async function loadAds() {
   var res = await db.from("annonces")
-    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at")
+    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite")
     .order("created_at", { ascending: false }).limit(100);
   if (res.error) { console.error(res.error); return null; }
   return res.data.map(function (r) {
-    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at };
+    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at, cat: r.categorie, unite: r.unite };
   });
 }
 function fillSelect(id, key) {
   var el = $(id), cur = el.value, seen = {};
   while (el.options.length > 1) el.remove(1);
-  ADS.forEach(function (a) {
+  catAds().forEach(function (a) {
     var k = norm(a[key]);
     if (!seen[k]) { seen[k] = 1; var o = document.createElement("option"); o.value = k; o.textContent = a[key]; el.appendChild(o); }
   });
@@ -90,7 +94,7 @@ function ageLabel(iso) {
 function renderAds() {
   syncChips();
   var p = $("fProduit").value, z = $("fZone").value;
-  var rows = ADS.filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
+  var rows = catAds().filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
   var box = $("list"), c = $("count");
   if (c) c.textContent = tn("js.count", rows.length, { n: rows.length });
   if (!rows.length) { box.innerHTML = '<div class="empty">' + t("js.adsEmpty") + '</div>'; return; }
@@ -98,8 +102,8 @@ function renderAds() {
   box.innerHTML = rows.map(function (a, i) {
     var tel = String(a.tel).replace(/\D/g, "");
     return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
-      '<div class="pricebox"><span class="price">' + num(a.prix) + ' <small>' + t("js.unit") + '</small></span></div>' +
-      '<ul class="chips"><li>' + SVG.box + t("js.avail", { n: num(a.qte) }) + '</li><li' + (daysSince(a.date) <= 0 ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
+      '<div class="pricebox"><span class="price">' + num(a.prix) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
+      '<ul class="chips"><li>' + SVG.box + t("js.avail2", { n: num(a.qte), u: uq(a.unite) }) + '</li><li' + (daysSince(a.date) <= 0 ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
       '<div class="acts"><a class="btn" href="tel:+' + tel + '">' + SVG.phone + t("js.call") + '</a><a class="btn alt wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(a)) + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
   }).join("");
 }
@@ -196,7 +200,8 @@ function setLoggedIn(session) {
 async function loadMine(uid) {
   var res = await db.from("annonces").select("*").eq("user_id", uid).order("created_at", { ascending: false });
   if (res.error) console.error(res.error);
-  MINE = res.error ? "error" : res.data;
+  var pc = document.body.getAttribute("data-cat") || "culture";
+  MINE = res.error ? "error" : res.data.filter(function (a) { return (a.categorie || "culture") === pc; });
   renderMine();
 }
 function renderMine() {
@@ -207,8 +212,8 @@ function renderMine() {
     var exp = a.expire_le ? new Date(a.expire_le) : null;
     var expired = exp && exp.getTime() < Date.now();
     return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
-      '<div class="pricebox"><span class="price">' + num(a.prix_kg) + ' <small>' + t("js.unit") + '</small></span></div>' +
-      '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' kg</li>' + (a.masquee ? '<li class="warn">' + t("js.hiddenByTeam") + '</li>' : '') + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
+      '<div class="pricebox"><span class="price">' + num(a.prix_kg) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
+      '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' ' + uq(a.unite) + '</li>' + (a.masquee ? '<li class="warn">' + t("js.hiddenByTeam") + '</li>' : '') + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
       '<div class="acts"><button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
   }).join("");
   box.querySelectorAll("[data-del]").forEach(function (b) {
@@ -292,11 +297,12 @@ function initPublish() {
     var btn = e.target.querySelector("button"); btn.disabled = true; say("msg", t("js.publishing"), "");
     var r = await db.from("annonces").insert({
       produit: String(f.get("produit")).trim(), quantite_kg: Math.round(Number(f.get("qte"))),
-      prix_kg: Math.round(Number(f.get("prix"))), zone: String(f.get("zone")).trim(), telephone: tel
+      prix_kg: Math.round(Number(f.get("prix"))), zone: String(f.get("zone")).trim(), telephone: tel,
+      categorie: f.get("categorie"), unite: f.get("unite")
     });
     btn.disabled = false;
     if (r.error) { console.error(r.error); say("msg", dbMsg(r.error, t("js.publishFail")), "err"); return; }
-    var keep = $("tel").value; e.target.reset(); $("tel").value = keep;
+    var keep = $("tel").value; var c = $("cat").value; e.target.reset(); $("tel").value = keep; $("cat").value = c; syncCat();
     say("msg", t("js.published"), "ok"); loadMine(currentUid);
   };
 
@@ -317,7 +323,7 @@ var CHIP_KEYS = [];
 function buildChips() {
   var box = $("chipbar"); if (!box || !ADS.length) return;
   var seen = {}, list = [];
-  ADS.forEach(function (a) {
+  catAds().forEach(function (a) {
     var k = norm(a.produit);
     if (!seen[k]) { seen[k] = { k: k, label: a.produit, n: 0 }; list.push(seen[k]); }
     seen[k].n++;
@@ -325,7 +331,7 @@ function buildChips() {
   list.sort(function (a, b) { return b.n - a.n; });
   list = list.slice(0, 8);
   CHIP_KEYS = [""].concat(list.map(function (x) { return x.k; }));
-  box.innerHTML = '<button type="button" class="chip" data-i="0" aria-pressed="true">' + t("js.chipAll") + ' <span class="n">' + ADS.length + '</span></button>' +
+  box.innerHTML = '<button type="button" class="chip" data-i="0" aria-pressed="true">' + t("js.chipAll") + ' <span class="n">' + catAds().length + '</span></button>' +
     list.map(function (x, i) {
       return '<button type="button" class="chip" data-i="' + (i + 1) + '" aria-pressed="false"><span aria-hidden="true">' + iconFor(x.label) + '</span>' + esc(x.label) + ' <span class="n">' + x.n + '</span></button>';
     }).join("");
@@ -396,3 +402,27 @@ registerSW();
 initReveal();
 if ($("list")) initHome();
 if ($("form")) initPublish();
+
+// ---------- Récoltes / Élevage ----------
+function syncCat() {
+  var c = $("cat"); if (!c) return;
+  var el = c.value === "elevage";
+  $("unite").value = el ? "tete" : "kg";
+  document.querySelector('#form [name="produit"]').placeholder = t(el ? "ph.animal" : "ph.product");
+}
+(function () {
+  var c = $("cat");
+  if (c) {
+    syncCat();
+    window.addEventListener("langchange", function () { setTimeout(syncCat, 0); });
+  }
+  document.querySelectorAll("#catbar .chip").forEach(function (b) {
+    b.onclick = function () {
+      CAT = b.getAttribute("data-cat");
+      document.querySelectorAll("#catbar .chip").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      if (adsState !== "ok") return;
+      $("fProduit").value = ""; $("fZone").value = "";
+      fillSelect("fProduit", "produit"); fillSelect("fZone", "zone"); buildChips(); renderAds();
+    };
+  });
+})();

@@ -201,7 +201,7 @@ var I18N = {
   "legal.contact": "Une question ou une demande ? Écrivez à {email}.",
   "js.share": "Partager",
   "js.waMsg": "Bonjour, votre annonce « {p} » ({z}) sur Suuf m’intéresse. Est-elle toujours disponible ?",
-  "js.shareText": "{p} · {price} FCFA/kg · {z} – sur Suuf",
+  "js.shareText": "{p} · {price} {u} · {z} – sur Suuf",
   "js.install": "Installer l’application",
   "js.iosHint": "Sur iPhone : touchez le bouton Partager, puis « Sur l’écran d’accueil ».",
   "js.offline": "Pas de connexion : voici les dernières annonces enregistrées sur cet appareil ({d}).",
@@ -407,7 +407,7 @@ var I18N = {
   "legal.contact": "A question or a request? Write to {email}.",
   "js.share": "Share",
   "js.waMsg": "Hello, I’m interested in your listing “{p}” ({z}) on Suuf. Is it still available?",
-  "js.shareText": "{p} · {price} FCFA/kg · {z} – on Suuf",
+  "js.shareText": "{p} · {price} {u} · {z} – on Suuf",
   "js.install": "Install the app",
   "js.iosHint": "On iPhone: tap the Share button, then “Add to Home Screen”.",
   "js.offline": "No connection: here are the latest listings saved on this device ({d}).",
@@ -613,7 +613,7 @@ var I18N = {
   "legal.contact": "لديك سؤال أو طلب؟ راسلنا على {email}.",
   "js.share": "مشاركة",
   "js.waMsg": "مرحباً، أنا مهتم بإعلانك «{p}» ({z}) على Suuf. هل ما زال متوفراً؟",
-  "js.shareText": "{p} · {price} FCFA/كغ · {z} – على Suuf",
+  "js.shareText": "{p} · {price} {u} · {z} – على Suuf",
   "js.install": "تثبيت التطبيق",
   "js.iosHint": "على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
   "js.offline": "لا يوجد اتصال: هذه آخر الإعلانات المحفوظة على هذا الجهاز ({d}).",
@@ -779,7 +779,7 @@ var I18N = {
   "legal.woNote": "Cette page n’est pas encore traduite en wolof : elle s’affiche en français.",
   "js.share": "Séddale",
   "js.waMsg": "Salaam aleekum, bëgg naa jënd sa {p} bi nga yëgle ci Suuf ({z}). Am na ko ba léegi?",
-  "js.shareText": "{p} · {price} FCFA/kg · {z} – ci Suuf",
+  "js.shareText": "{p} · {price} {u} · {z} – ci Suuf",
   "js.install": "Dugal appli bi",
   "js.iosHint": "Ci iPhone: bësal Partager, ba noppi «Sur l’écran d’accueil».",
   "js.offline": "Amul internet: yii mooy yëgle yi mujj ci telefon bii ({d})."
@@ -844,6 +844,15 @@ function applyLang() {
 }
 function setLang(code) { if (!I18N[code]) return; LANG = code; storeSet(code); applyLang(); }
 
+Object.assign(I18N.fr, {"cat.all": "Tout", "cat.culture": "🌾 Récoltes", "cat.elevage": "🐑 Élevage", "f.cat": "Type d’annonce", "f.unit": "Unité", "f.qty2": "Quantité", "f.priceUnit": "Prix par unité (FCFA)", "hero.iamBreeder": "Je suis éleveur", "ph.animal": "Mouton, poulet, lait, œufs…", "js.avail2": "{n} {u} disponibles", "unit.kg": "kg", "unit.tete": "tête(s)", "unit.litre": "litre(s)", "unit.plateau": "plateau(x)", "unit.one.kg": "kg", "unit.one.tete": "tête", "unit.one.litre": "litre", "unit.one.plateau": "plateau"});
+Object.assign(I18N.en, {"cat.all": "All", "cat.culture": "🌾 Crops", "cat.elevage": "🐑 Livestock", "f.cat": "Listing type", "f.unit": "Unit", "f.qty2": "Quantity", "f.priceUnit": "Price per unit (FCFA)", "hero.iamBreeder": "I raise livestock", "ph.animal": "Sheep, chicken, milk, eggs…", "js.avail2": "{n} {u} available", "unit.kg": "kg", "unit.tete": "head", "unit.litre": "litre(s)", "unit.plateau": "tray(s)", "unit.one.kg": "kg", "unit.one.tete": "head", "unit.one.litre": "litre", "unit.one.plateau": "tray"});
+Object.assign(I18N.wo, {"cat.all": "Lépp", "cat.culture": "🌾 Mbay", "cat.elevage": "🐑 Càmm", "f.cat": "Xeetu yëgle", "f.unit": "Unité", "f.qty2": "Ñaata", "f.priceUnit": "Njëg li (FCFA)", "hero.iamBreeder": "Sàmmkat laa", "ph.animal": "Xar, ginaar, meew, nen…", "js.avail2": "Am na {n} {u}", "unit.kg": "kg", "unit.tete": "bopp", "unit.litre": "liitar", "unit.plateau": "plato", "unit.one.kg": "kg", "unit.one.tete": "bopp", "unit.one.litre": "liitar", "unit.one.plateau": "plato"});
+Object.assign(I18N.ar, {"cat.all": "الكل", "cat.culture": "🌾 المحاصيل", "cat.elevage": "🐑 المواشي", "f.cat": "نوع الإعلان", "f.unit": "الوحدة", "f.qty2": "الكمية", "f.priceUnit": "سعر الوحدة (فرنك CFA)", "hero.iamBreeder": "أنا مربي مواشي", "ph.animal": "خروف، دجاج، حليب، بيض…", "js.avail2": "متوفر {n} {u}", "unit.kg": "كغ", "unit.tete": "رأس", "unit.litre": "لتر", "unit.plateau": "طبق", "unit.one.kg": "كغ", "unit.one.tete": "رأس", "unit.one.litre": "لتر", "unit.one.plateau": "طبق"});
+
+Object.assign(I18N.fr, {"nav.breeder": "Espace éleveur", "title.elev": "Espace éleveur – Suuf"});
+Object.assign(I18N.en, {"nav.breeder": "Livestock farmer area", "title.elev": "Livestock farmer area – Suuf"});
+Object.assign(I18N.wo, {"nav.breeder": "Barabu sàmmkat", "title.elev": "Barabu sàmmkat – Suuf"});
+Object.assign(I18N.ar, {"nav.breeder": "فضاء مربي المواشي", "title.elev": "فضاء مربي المواشي – Suuf"});
 LANG = detectLang();
 (function () {
   var sel = document.getElementById("langSel");
