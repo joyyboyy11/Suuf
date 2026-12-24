@@ -3,9 +3,9 @@
    Ces informations s'affichent dans la page « Informations légales ».
    ========================================================== */
 var SITE = {
-  owner: "[nom ou raison sociale à compléter]",
-  email: "[adresse e-mail de contact à compléter]",
+  owner: "Cheikh Ahmeth Ndaw",
+  email: "Candaw16@gmail.com",
   city: "Thiès, Sénégal",
-  host: "[hébergeur du site à compléter]",
-  updated: "2026-12-17"
+  host: "GitHub Pages (GitHub, Inc.)",
+  updated: "2026-12-24"
 };
