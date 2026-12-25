@@ -388,3 +388,22 @@ footer.site .flinks a{color:rgba(255,255,255,.7)}
   #adminRoot td.acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}
   #adminRoot td.acts .btn{margin:0;flex:1 1 auto}
 }
+
+/* ---------- Version simple ---------- */
+body{font-size:18px}
+.simple-hero{padding-top:32px;padding-bottom:8px;text-align:center}
+.simple-hero h1{font-size:clamp(1.9rem,6vw,2.8rem)}
+.simple-hero p{color:var(--muted);margin:8px 0 24px}
+.choices{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));text-align:start}
+.choix{display:flex;align-items:center;gap:16px;min-height:112px;padding:20px;border-radius:var(--r-lg);border:2px solid var(--line-2);background:var(--surface);text-decoration:none}
+.choix .ico{font-size:3rem;line-height:1}
+.choix b{display:block;font-size:1.25rem;line-height:1.25}
+.choix small{display:block;color:var(--muted);font-size:.95rem}
+.choix.buy{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.choix.buy small{color:inherit}
+.choix:hover{border-color:var(--gold)}
+.choix:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.btn,.chip,select,input,textarea{min-height:48px;font-size:1.05rem}
+.btn.sm{min-height:44px}
+#catbar .chip{flex:1;justify-content:center;font-size:1.15rem}
+#fProduit{display:none}

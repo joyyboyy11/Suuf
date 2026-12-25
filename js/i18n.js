@@ -853,6 +853,10 @@ Object.assign(I18N.fr, {"nav.breeder": "Espace éleveur", "title.elev": "Espace 
 Object.assign(I18N.en, {"nav.breeder": "Livestock farmer area", "title.elev": "Livestock farmer area – Suuf"});
 Object.assign(I18N.wo, {"nav.breeder": "Barabu sàmmkat", "title.elev": "Barabu sàmmkat – Suuf"});
 Object.assign(I18N.ar, {"nav.breeder": "فضاء مربي المواشي", "title.elev": "فضاء مربي المواشي – Suuf"});
+Object.assign(I18N.fr, {"s.title": "Que voulez-vous faire ?", "s.lead": "Gratuit. Vous appelez directement, sans intermédiaire.", "s.buy": "Je veux acheter", "s.buyp": "Voir les prix et appeler le vendeur", "s.crop": "Je vends mes récoltes", "s.cropp": "Oignon, tomate, mil, mangue…", "s.herd": "Je vends mes animaux", "s.herdp": "Mouton, poulet, lait, œufs…"});
+Object.assign(I18N.en, {"s.title": "What do you want to do?", "s.lead": "Free. You call directly, with no middleman.", "s.buy": "I want to buy", "s.buyp": "See prices and call the seller", "s.crop": "I sell my crops", "s.cropp": "Onion, tomato, millet, mango…", "s.herd": "I sell my animals", "s.herdp": "Sheep, chicken, milk, eggs…"});
+Object.assign(I18N.wo, {"s.title": "Lan nga bëgg def?", "s.lead": "Amul fey. Dangay woo jaaykat bi yow ci sa bopp.", "s.buy": "Dama bëgg jënd", "s.buyp": "Xool njëg yi, woo jaaykat bi", "s.crop": "Damay jaay sama mbay", "s.cropp": "Soble, tamaate, dugub, mango…", "s.herd": "Damay jaay samay jur", "s.herdp": "Xar, ginaar, meew, nen…"});
+Object.assign(I18N.ar, {"s.title": "ماذا تريد أن تفعل؟", "s.lead": "مجاني. تتصل مباشرة دون وسيط.", "s.buy": "أريد الشراء", "s.buyp": "شاهد الأسعار واتصل بالبائع", "s.crop": "أبيع محاصيلي", "s.cropp": "بصل، طماطم، دخن، مانجو…", "s.herd": "أبيع مواشيّ", "s.herdp": "خروف، دجاج، حليب، بيض…"});
 LANG = detectLang();
 (function () {
   var sel = document.getElementById("langSel");
