@@ -413,3 +413,6 @@ body{font-size:18px}
 #dForm{display:grid;gap:12px;max-width:520px;margin-bottom:24px}
 #dForm.hidden{display:none}
 #dList{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:32px}
+
+.acts{flex-wrap:wrap}
+label.btn{cursor:pointer}

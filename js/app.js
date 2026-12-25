@@ -211,11 +211,12 @@ function renderMine() {
   box.innerHTML = MINE.map(function (a) {
     var exp = a.expire_le ? new Date(a.expire_le) : null;
     var expired = exp && exp.getTime() < Date.now();
-    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
+    return '<article class="ad">' + mediaHtml({ photo: a.photo_url, audio: a.audio_url }) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix_kg) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
       '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' ' + uq(a.unite) + '</li>' + (a.masquee ? '<li class="warn">' + t("js.hiddenByTeam") + '</li>' : '') + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
-      '<div class="acts"><button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
+      '<div class="acts">' + mineTools(a) + '<button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
   }).join("");
+  bindMine(box);
   box.querySelectorAll("[data-del]").forEach(function (b) {
     var armed = false, tm;
     b.onclick = async function () {

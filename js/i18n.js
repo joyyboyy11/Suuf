@@ -861,6 +861,10 @@ Object.assign(I18N.fr, {"x.nav": "Demandes", "x.title": "Je cherche un produit",
 Object.assign(I18N.en, {"x.nav": "Requests", "x.title": "I am looking for a product", "title.dem": "Buying requests – Suuf", "x.sub": "Say what you need", "x.photo": "Product photo", "x.rec": "🎤 Record a message (30 s)", "x.stop": "⏹ Stop", "x.nomic": "Microphone unavailable.", "x.mediaErr": "Photo or message not sent. Try again.", "x.login": "Log in to post a request", "x.tel": "Phone (visible to everyone)", "x.send": "Post my request", "x.sent": "Request posted.", "x.del": "Delete", "x.none": "No requests yet.", "x.err": "Something went wrong. Try again."});
 Object.assign(I18N.wo, {"x.nav": "Laaj yi", "x.title": "Damay seet", "title.dem": "Laaj yi – Suuf", "x.sub": "Wax li nga soxla", "x.photo": "Nataalu li ngay jaay", "x.rec": "🎤 Enregistrer sa baat (30 s)", "x.stop": "⏹ Taxawal", "x.nomic": "Micro bi amul.", "x.mediaErr": "Nataal wala baat bi demul. Jéemaatal.", "x.login": "Duggal ngir yónnee sa laaj", "x.tel": "Sa telefon (ñépp gis ko)", "x.send": "Yónnee sama laaj", "x.sent": "Sa laaj yónnee na.", "x.del": "Far", "x.none": "Amagul benn laaj.", "x.err": "Am na njuumte. Jéemaatal."});
 Object.assign(I18N.ar, {"x.nav": "الطلبات", "x.title": "أبحث عن منتج", "title.dem": "طلبات الشراء – Suuf", "x.sub": "قل ما تحتاجه", "x.photo": "صورة المنتج", "x.rec": "🎤 سجّل رسالة (30 ثانية)", "x.stop": "⏹ إيقاف", "x.nomic": "الميكروفون غير متاح.", "x.mediaErr": "لم يتم إرسال الصورة أو الرسالة. حاول مجددا.", "x.login": "سجّل الدخول لنشر طلب", "x.tel": "الهاتف (مرئي للجميع)", "x.send": "انشر طلبي", "x.sent": "تم نشر الطلب.", "x.del": "حذف", "x.none": "لا توجد طلبات حاليا.", "x.err": "حدث خطأ. حاول مجددا."});
+Object.assign(I18N.fr, {"x.addPhoto": "Ajouter une photo", "x.addVoice": "Ajouter un vocal"});
+Object.assign(I18N.en, {"x.addPhoto": "Add a photo", "x.addVoice": "Add a voice message"});
+Object.assign(I18N.wo, {"x.addPhoto": "Yokk nataal", "x.addVoice": "Yokk baat"});
+Object.assign(I18N.ar, {"x.addPhoto": "أضف صورة", "x.addVoice": "أضف رسالة صوتية"});
 LANG = detectLang();
 (function () {
   var sel = document.getElementById("langSel");
