@@ -407,3 +407,9 @@ body{font-size:18px}
 .btn.sm{min-height:44px}
 #catbar .chip{flex:1;justify-content:center;font-size:1.15rem}
 #fProduit{display:none}
+
+.ad-photo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.ad-audio{width:100%;margin-top:8px}
+#dForm{display:grid;gap:12px;max-width:520px;margin-bottom:24px}
+#dForm.hidden{display:none}
+#dList{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-bottom:32px}

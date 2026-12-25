@@ -68,11 +68,11 @@ function registerSW() {
 // ---------- Accueil : annonces ----------
 async function loadAds() {
   var res = await db.from("annonces")
-    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite")
+    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite,photo_url,audio_url")
     .order("created_at", { ascending: false }).limit(100);
   if (res.error) { console.error(res.error); return null; }
   return res.data.map(function (r) {
-    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at, cat: r.categorie, unite: r.unite };
+    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at, cat: r.categorie, unite: r.unite, photo: r.photo_url, audio: r.audio_url };
   });
 }
 function fillSelect(id, key) {
@@ -101,7 +101,7 @@ function renderAds() {
   SHOWN = rows;
   box.innerHTML = rows.map(function (a, i) {
     var tel = String(a.tel).replace(/\D/g, "");
-    return '<article class="ad"><div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
+    return '<article class="ad">' + mediaHtml(a) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
       '<ul class="chips"><li>' + SVG.box + t("js.avail2", { n: num(a.qte), u: uq(a.unite) }) + '</li><li' + (daysSince(a.date) <= 0 ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
       '<div class="acts"><a class="btn" href="tel:+' + tel + '">' + SVG.phone + t("js.call") + '</a><a class="btn alt wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(a)) + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
@@ -295,14 +295,17 @@ function initPublish() {
     var f = new FormData(e.target), tel = normalizePhone(f.get("tel")).replace(/\D/g, "");
     if (!tel) { say("msg", t("js.telBad"), "err"); return; }
     var btn = e.target.querySelector("button"); btn.disabled = true; say("msg", t("js.publishing"), "");
-    var r = await db.from("annonces").insert({
+    var media;
+    try { media = await uploadMedia(); }
+    catch (err) { console.error(err); btn.disabled = false; say("msg", t("x.mediaErr"), "err"); return; }
+    var r = await db.from("annonces").insert(Object.assign({
       produit: String(f.get("produit")).trim(), quantite_kg: Math.round(Number(f.get("qte"))),
       prix_kg: Math.round(Number(f.get("prix"))), zone: String(f.get("zone")).trim(), telephone: tel,
       categorie: f.get("categorie"), unite: f.get("unite")
-    });
+    }, media));
     btn.disabled = false;
     if (r.error) { console.error(r.error); say("msg", dbMsg(r.error, t("js.publishFail")), "err"); return; }
-    var keep = $("tel").value; var c = $("cat").value; e.target.reset(); $("tel").value = keep; $("cat").value = c; syncCat();
+    var keep = $("tel").value; var c = $("cat").value; e.target.reset(); $("tel").value = keep; $("cat").value = c; syncCat(); clearVoice();
     say("msg", t("js.published"), "ok"); loadMine(currentUid);
   };
 
