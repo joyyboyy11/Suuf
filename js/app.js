@@ -69,7 +69,7 @@ function registerSW() {
 async function loadAds() {
   var res = await db.from("annonces")
     .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite,photo_url,audio_url,verifie")
-    .eq("vendu", false)
+    .eq("vendu", false).eq("masquee", false).gt("expire_le", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(100);
   if (res.error) { console.error(res.error); return null; }
   return res.data.map(function (r) {
