@@ -427,3 +427,6 @@ label.btn{cursor:pointer}
 #tZone{width:100%;max-width:420px;margin-bottom:14px}
 .tform{display:grid;gap:12px;max-width:520px;margin-bottom:32px}
 .tform.hidden{display:none}
+
+.hsearch{display:flex;gap:8px;padding-bottom:10px}
+.hsearch input{flex:1;min-width:0}

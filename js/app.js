@@ -96,6 +96,11 @@ function renderAds() {
   syncChips();
   var p = $("fProduit").value, z = $("fZone").value;
   var rows = catAds().filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
+  var words = $("q") ? norm($("q").value).split(/\s+/).filter(Boolean) : [];
+  if (words.length) rows = (words.length ? ADS : rows).filter(function (a) {
+    var text = norm(a.produit + " " + a.zone);
+    return words.every(function (w) { return text.indexOf(w) !== -1; });
+  });
   fillMyZone();
   var mine = myZone();
   if (mine) rows = rows.slice().sort(function (a, b) { return (norm(b.zone) === mine) - (norm(a.zone) === mine); });
@@ -455,3 +460,12 @@ function fillMyZone() {
   s.value = seen[cur] ? cur : "";
   s.onchange = function () { try { localStorage.setItem("suuf-zone", s.value); } catch (e) {} renderAds(); };
 }
+
+// ---------- Recherche dans l’en-tête (accueil : filtre en direct) ----------
+(function () {
+  var q = $("q"); if (!q || !$("list")) return;
+  q.value = new URLSearchParams(location.search).get("q") || "";
+  if (q.value) $("annonces").scrollIntoView();
+  q.oninput = function () { if (adsState === "ok") renderAds(); };
+  q.form.onsubmit = function (e) { e.preventDefault(); q.oninput(); q.blur(); $("annonces").scrollIntoView({ behavior: "smooth" }); };
+})();
