@@ -115,3 +115,6 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   window.addEventListener("langchange", function () { setTimeout(load, 0); });
 });
+function transportLink(zone) {
+  return '<a class="btn alt sm transport" href="transporteur.html?zone=' + encodeURIComponent(zone || "") + '">🚚 ' + t("tr.find") + '</a>';
+}

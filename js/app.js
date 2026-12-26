@@ -108,7 +108,7 @@ function renderAds() {
     return '<article class="ad">' + mediaHtml(a) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span>' + (a.verifie ? '<span class="verif">✔ ' + t("v.verified") + '</span>' : '') + '</div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
       '<ul class="chips"><li>' + SVG.box + t("js.avail2", { n: num(a.qte), u: uq(a.unite) }) + '</li><li' + (daysSince(a.date) <= 0 ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
-      '<div class="acts"><a class="btn" href="tel:+' + tel + '">' + SVG.phone + t("js.call") + '</a><a class="btn alt wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(a)) + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
+      '<div class="acts"><a class="btn" href="tel:+' + tel + '">' + SVG.phone + t("js.call") + '</a><a class="btn alt wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(a)) + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div>' + transportLink(a.zone) + '</article>';
   }).join("");
 }
 
