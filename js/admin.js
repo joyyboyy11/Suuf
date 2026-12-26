@@ -7,7 +7,7 @@
 (function () {
   if (!$("adminRoot")) return;
   var USERS = [], UMAP = {}, ANN = [], PRIX = [], LOG = [], loaded = {}, started = false, curUid = null;
-  var TABS = ["dash", "annonces", "prix", "users", "log"];
+  var TABS = ["dash", "annonces", "prix", "users", "log", "mod"];
 
   // ---------- Outils ----------
   function fdate(s) { return s ? new Date(s).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—"; }
@@ -84,9 +84,40 @@
   function selectTab(t) {
     document.querySelectorAll("#adminTabs button").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-tab") === t)); });
     TABS.forEach(function (x) { show("tab-" + x, x === t); });
-    if (!loaded[t]) ({ dash: loadDash, annonces: loadAnnonces, prix: loadPrix, users: loadUsers, log: loadLog })[t]();
+    if (!loaded[t]) ({ dash: loadDash, annonces: loadAnnonces, prix: loadPrix, users: loadUsers, log: loadLog, mod: loadMod })[t]();
   }
   document.querySelectorAll("#adminTabs button").forEach(function (b) { b.onclick = function () { selectTab(b.getAttribute("data-tab")); }; });
+
+  // ---------- Modération ----------
+  async function loadMod() {
+    var a = await db.from("annonces").select("*").or("photo_url.not.is.null,audio_url.not.is.null").order("created_at", { ascending: false }).limit(200);
+    var d = await db.from("demandes").select("*").order("created_at", { ascending: false }).limit(200);
+    if (a.error || d.error) { flash(fail(a.error || d.error), "err"); return; }
+    function btn(act, id, label, url) { return '<button type="button" class="btn danger sm" data-mod="' + act + '" data-id="' + Number(id) + '" data-url="' + (url && MEDIA_RE.test(url) ? url : "") + '">' + label + '</button>'; }
+    $("modMedias").innerHTML = a.data.length ? a.data.map(function (x) {
+      return '<article class="ad">' + mediaHtml({ photo: x.photo_url, audio: x.audio_url }) + '<h3>' + esc(x.produit) + '</h3><p>' + esc(x.zone) + ' · ' + esc(who(x.user_id)) + '</p><div class="acts">' +
+        (x.photo_url ? btn("photo", x.id, "Retirer la photo", x.photo_url) : "") + (x.audio_url ? btn("audio", x.id, "Retirer le vocal", x.audio_url) : "") + '</div></article>';
+    }).join("") : '<p class="note">Aucune photo ni aucun vocal.</p>';
+    $("modDemandes").innerHTML = d.data.length ? d.data.map(function (x) {
+      return '<article class="ad"><h3>' + esc(x.produit) + '</h3><p>' + esc(x.quantite) + ' · ' + esc(x.zone) + ' · ' + esc(x.telephone) + '<br>' + esc(who(x.user_id)) + '</p><div class="acts">' + btn("dem", x.id, "Supprimer") + '</div></article>';
+    }).join("") : '<p class="note">Aucune demande.</p>';
+    loaded.mod = true;
+  }
+  $("tab-mod").onclick = async function (e) {
+    var b = e.target.closest("[data-mod]"); if (!b) return;
+    // second clic pour confirmer
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Confirmer ?"; return; }
+    b.disabled = true;
+    var act = b.dataset.mod, id = Number(b.dataset.id);
+    var r = act === "dem" ? await db.rpc("admin_supprimer_demande", { p_id: id }) : await db.rpc("admin_retirer_media", { p_id: String(id), p_type: act });
+    if (r.error) { flash(fail(r.error), "err"); b.disabled = false; return; }
+    var path = (b.dataset.url || "").split("/public/medias/")[1];
+    if (path) {
+      var rm = await db.storage.from("medias").remove([path]);
+      if (rm.error) flash("Retiré de l’annonce, mais le fichier n’a pas été effacé : " + fail(rm.error), "err");
+    }
+    loaded.log = false; loadMod();
+  };
 
   // ---------- Tableau de bord ----------
   var KPIS = [

@@ -1,6 +1,6 @@
 /* Suuf – service worker : le site s'ouvre même avec une connexion faible ou coupée.
    Quand vous publiez une nouvelle version du site, changez le numéro ci-dessous (suuf-v2, v3…). */
-var CACHE = "suuf-v9";
+var CACHE = "suuf-v10";
 var SHELL = ["./", "index.html", "publier.html", "eleveur.html", "demandes.html", "js/extras.js", "legal.html", "css/style.css", "js/app.js", "js/i18n.js", "js/site.js",
   "js/supabase.min.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 

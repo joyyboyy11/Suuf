@@ -416,3 +416,5 @@ body{font-size:18px}
 
 .acts{flex-wrap:wrap}
 label.btn{cursor:pointer}
+
+.modgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:24px}

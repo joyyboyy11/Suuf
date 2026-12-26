@@ -60,11 +60,13 @@
       <button type="button" role="tab" data-tab="annonces" aria-selected="false">Annonces</button>
       <button type="button" role="tab" data-tab="prix" aria-selected="false">Prix</button>
       <button type="button" role="tab" data-tab="users" aria-selected="false">Comptes</button>
+      <button type="button" role="tab" data-tab="mod" aria-selected="false">Modération</button>
       <button type="button" role="tab" data-tab="log" aria-selected="false">Journal</button>
     </div>
 
     <section id="tab-dash" class="pane"><div class="kpis" id="kpis"></div></section>
 
+    <section id="tab-mod" class="pane hidden"><h2>Photos et vocaux</h2><div id="modMedias" class="modgrid"></div><h2>Demandes d’achat</h2><div id="modDemandes" class="modgrid"></div></section>
     <section id="tab-annonces" class="pane hidden">
       <div class="toolbar"><input id="aSearch" type="search" placeholder="Rechercher : produit, zone, téléphone, auteur…" autocomplete="off"><select id="aState" aria-label="État"><option value="">Toutes</option><option value="active">Actives</option><option value="masquee">Masquées</option><option value="expiree">Expirées</option></select><span class="badge" id="aCount"></span><button type="button" class="btn alt sm" id="aCsv">Exporter CSV</button><button type="button" class="btn alt sm" id="aRefresh">Actualiser</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>Annonce</th><th>Prix · quantité</th><th>Téléphone</th><th>Publiée</th><th>État</th><th>Auteur</th><th></th></tr></thead><tbody id="aBody"></tbody></table></div>
@@ -93,6 +95,7 @@
 <footer class="site"><div class="wrap"><div class="legal"><span>Suuf · Administration</span><a href="index.html" style="color:inherit">Retour au site</a></div></div></footer>
 <script src="js/supabase.min.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/extras.js"></script>
 <script src="js/app.js"></script>
 <script src="js/admin.js"></script>
 </body>
