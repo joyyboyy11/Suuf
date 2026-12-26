@@ -68,11 +68,12 @@ function registerSW() {
 // ---------- Accueil : annonces ----------
 async function loadAds() {
   var res = await db.from("annonces")
-    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite,photo_url,audio_url")
+    .select("produit,quantite_kg,prix_kg,zone,telephone,created_at,categorie,unite,photo_url,audio_url,verifie")
+    .eq("vendu", false)
     .order("created_at", { ascending: false }).limit(100);
   if (res.error) { console.error(res.error); return null; }
   return res.data.map(function (r) {
-    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at, cat: r.categorie, unite: r.unite, photo: r.photo_url, audio: r.audio_url };
+    return { produit: r.produit, qte: r.quantite_kg, prix: r.prix_kg, zone: r.zone, tel: r.telephone, date: r.created_at, cat: r.categorie, unite: r.unite, photo: r.photo_url, audio: r.audio_url, verifie: r.verifie };
   });
 }
 function fillSelect(id, key) {
@@ -95,13 +96,16 @@ function renderAds() {
   syncChips();
   var p = $("fProduit").value, z = $("fZone").value;
   var rows = catAds().filter(function (a) { return (!p || norm(a.produit) === p) && (!z || norm(a.zone) === z); });
+  fillMyZone();
+  var mine = myZone();
+  if (mine) rows = rows.slice().sort(function (a, b) { return (norm(b.zone) === mine) - (norm(a.zone) === mine); });
   var box = $("list"), c = $("count");
   if (c) c.textContent = tn("js.count", rows.length, { n: rows.length });
   if (!rows.length) { box.innerHTML = '<div class="empty">' + t("js.adsEmpty") + '</div>'; return; }
   SHOWN = rows;
   box.innerHTML = rows.map(function (a, i) {
     var tel = String(a.tel).replace(/\D/g, "");
-    return '<article class="ad">' + mediaHtml(a) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
+    return '<article class="ad">' + mediaHtml(a) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span>' + (a.verifie ? '<span class="verif">✔ ' + t("v.verified") + '</span>' : '') + '</div><button type="button" class="share" data-share="' + i + '" aria-label="' + esc(t("js.share")) + '">' + SVG.share + '</button></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
       '<ul class="chips"><li>' + SVG.box + t("js.avail2", { n: num(a.qte), u: uq(a.unite) }) + '</li><li' + (daysSince(a.date) <= 0 ? ' class="new"' : '') + '>' + SVG.clock + ageLabel(a.date) + '</li></ul>' +
       '<div class="acts"><a class="btn" href="tel:+' + tel + '">' + SVG.phone + t("js.call") + '</a><a class="btn alt wa" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(waText(a)) + '" rel="noopener">' + SVG.chat + 'WhatsApp</a></div></article>';
@@ -214,9 +218,17 @@ function renderMine() {
     return '<article class="ad">' + mediaHtml({ photo: a.photo_url, audio: a.audio_url }) + '<div class="ad-top"><span class="ico" aria-hidden="true">' + iconFor(a.produit) + '</span><div><h3>' + esc(a.produit) + '</h3><span class="zone">' + SVG.pin + esc(a.zone) + '</span></div></div>' +
       '<div class="pricebox"><span class="price">' + num(a.prix_kg) + ' <small>' + priceUnit(a.unite) + '</small></span></div>' +
       '<ul class="chips"><li>' + SVG.box + num(a.quantite_kg) + ' ' + uq(a.unite) + '</li>' + (a.masquee ? '<li class="warn">' + t("js.hiddenByTeam") + '</li>' : '') + (exp ? (expired ? '<li class="warn">' + t("js.expired") + '</li>' : '<li>' + SVG.clock + t("js.expiresOn", { d: exp.toLocaleDateString(numLocale()) }) + '</li>') : '') + '</ul>' +
-      '<div class="acts">' + mineTools(a) + '<button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
+      '<div class="acts"><button type="button" class="btn sm" data-sold="' + Number(a.id) + '" data-v="' + (a.vendu ? 0 : 1) + '">' + t(a.vendu ? "v.again" : "v.sold") + '</button>' + mineTools(a) + '<button class="btn alt sm" data-del="' + Number(a.id) + '">' + t("js.delete") + '</button></div></article>';
   }).join("");
   bindMine(box);
+  box.querySelectorAll("[data-sold]").forEach(function (b) {
+    b.onclick = async function () {
+      b.disabled = true;
+      var r = await db.from("annonces").update({ vendu: b.getAttribute("data-v") === "1" }).eq("id", b.getAttribute("data-sold")).select("id");
+      if (r.error || !r.data.length) { b.disabled = false; say("msg", t("x.err"), "err"); return; }
+      loadMine(currentUid);
+    };
+  });
   box.querySelectorAll("[data-del]").forEach(function (b) {
     var armed = false, tm;
     b.onclick = async function () {
@@ -430,3 +442,16 @@ function syncCat() {
     };
   });
 })();
+
+// ---------- Près de chez moi (par nom de zone) ----------
+function myZone() { try { return localStorage.getItem("suuf-zone") || ""; } catch (e) { return ""; } }
+function fillMyZone() {
+  var s = $("myZone"); if (!s) return;
+  var seen = {}, cur = myZone();
+  ADS.forEach(function (a) { seen[norm(a.zone)] = a.zone; });
+  s.innerHTML = '<option value="">' + esc(t("v.myZone")) + '</option>' + Object.keys(seen).sort().map(function (k) {
+    return '<option value="' + esc(k).replace(/"/g, "&quot;") + '">' + esc(seen[k]) + '</option>';
+  }).join("");
+  s.value = seen[cur] ? cur : "";
+  s.onchange = function () { try { localStorage.setItem("suuf-zone", s.value); } catch (e) {} renderAds(); };
+}

@@ -101,9 +101,25 @@
     $("modDemandes").innerHTML = d.data.length ? d.data.map(function (x) {
       return '<article class="ad"><h3>' + esc(x.produit) + '</h3><p>' + esc(x.quantite) + ' · ' + esc(x.zone) + ' · ' + esc(x.telephone) + '<br>' + esc(who(x.user_id)) + '</p><div class="acts">' + btn("dem", x.id, "Supprimer") + '</div></article>';
     }).join("") : '<p class="note">Aucune demande.</p>';
+    var v = await db.from("vendeurs_verifies").select("user_id");
+    var all = await db.from("annonces").select("user_id,telephone").limit(1000);
+    if (v.error || all.error) { flash(fail(v.error || all.error), "err"); return; }
+    var ok = v.data.map(function (x) { return x.user_id; }), sellers = {};
+    all.data.forEach(function (x) { if (x.user_id) sellers[x.user_id] = x.telephone; });
+    $("modSellers").innerHTML = Object.keys(sellers).map(function (u) {
+      var yes = ok.indexOf(u) !== -1;
+      return '<article class="ad"><h3>' + esc(who(u)) + '</h3><p>' + esc(sellers[u]) + (yes ? ' · ✔ Vérifié' : '') + '</p><button type="button" class="btn alt sm" data-verif="' + esc(u) + '" data-v="' + (yes ? 0 : 1) + '">' + (yes ? "Retirer le badge" : "Vérifier ce vendeur") + '</button></article>';
+    }).join("") || '<p class="note">Aucun vendeur.</p>';
     loaded.mod = true;
   }
   $("tab-mod").onclick = async function (e) {
+    var s = e.target.closest("[data-verif]");
+    if (s) {
+      s.disabled = true;
+      var res = await db.rpc("admin_verifier", { p_user: s.dataset.verif, p_oui: s.dataset.v === "1" });
+      if (res.error) { flash(fail(res.error), "err"); s.disabled = false; return; }
+      loaded.log = false; loadMod(); return;
+    }
     var b = e.target.closest("[data-mod]"); if (!b) return;
     // second clic pour confirmer
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Confirmer ?"; return; }

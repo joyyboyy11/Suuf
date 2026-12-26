@@ -865,6 +865,10 @@ Object.assign(I18N.fr, {"x.addPhoto": "Ajouter une photo", "x.addVoice": "Ajoute
 Object.assign(I18N.en, {"x.addPhoto": "Add a photo", "x.addVoice": "Add a voice message"});
 Object.assign(I18N.wo, {"x.addPhoto": "Yokk nataal", "x.addVoice": "Yokk baat"});
 Object.assign(I18N.ar, {"x.addPhoto": "أضف صورة", "x.addVoice": "أضف رسالة صوتية"});
+Object.assign(I18N.fr, {"v.verified": "Vendeur vérifié", "v.sold": "Marquer vendu", "v.again": "Remettre en vente", "v.myZone": "Près de chez moi : choisir ma zone"});
+Object.assign(I18N.en, {"v.verified": "Verified seller", "v.sold": "Mark as sold", "v.again": "Put back on sale", "v.myZone": "Near me: choose my area"});
+Object.assign(I18N.wo, {"v.verified": "Jaaykat bu ñu wóor", "v.sold": "Jaay naa ko", "v.again": "Delloosi ko ci jaay", "v.myZone": "Fi ma jege: tànn sama gox"});
+Object.assign(I18N.ar, {"v.verified": "بائع موثوق", "v.sold": "تم البيع", "v.again": "إعادة العرض للبيع", "v.myZone": "قربي: اختر منطقتي"});
 LANG = detectLang();
 (function () {
   var sel = document.getElementById("langSel");
